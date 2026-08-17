@@ -1,0 +1,109 @@
+-- ============================================
+-- SUN SHOP - Roblox Script
+-- ============================================
+
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "SUN SHOP",
+   LoadingTitle = "SUN SHOP Hub",
+   LoadingSubtitle = "by SUN SHOP",
+   ConfigurationSaving = {
+      Enabled = false,
+   },
+   Discord = {
+      Enabled = false,
+   },
+   KeySystem = false
+})
+
+local MainTab = Window:CreateTab("Main Features", 4483362458)
+
+-- Variables
+local NoclipEnabled = false
+local FreezeEnabled = false
+local AntiAFKEnabled = false
+local NoclipConnection
+local AntiAFKConnection
+
+-- 1. ฟังก์ชัน ยืน AFK (Anti-AFK)
+MainTab:CreateToggle({
+   Name = "ยืน AFK (Anti-AFK)",
+   CurrentValue = false,
+   Flag = "AntiAFKFlag",
+   Callback = function(Value)
+      AntiAFKEnabled = Value
+      if AntiAFKEnabled then
+         local VirtualUser = game:GetService("VirtualUser")
+         AntiAFKConnection = game:GetService("Players").LocalPlayer.Idled:Connect(function()
+            VirtualUser:CaptureController()
+            VirtualUser:ClickButton2(Vector2.new())
+            Rayfield:Notify({
+               Title = "SUN SHOP",
+               Content = "ป้องกันการหลุดจากการ AFK สำเร็จ!",
+               Duration = 3,
+               Image = 4483362458,
+            })
+         end)
+      else
+         if AntiAFKConnection then
+            AntiAFKConnection:Disconnect()
+         end
+      end
+   end,
+})
+
+-- 2. ฟังก์ชัน เดินทะลุ (Noclip)
+MainTab:CreateToggle({
+   Name = "เดินทะลุ (Noclip)",
+   CurrentValue = false,
+   Flag = "NoclipFlag",
+   Callback = function(Value)
+      NoclipEnabled = Value
+      if NoclipEnabled then
+         NoclipConnection = game:GetService("RunService").Stepped:Connect(function()
+            local Character = game.Players.LocalPlayer.Character
+            if Character then
+               for _, part in pairs(Character:GetDescendants()) do
+                  if part:IsA("BasePart") then
+                     part.CanCollide = false
+                  end
+               end
+            end
+         end)
+      else
+         if NoclipConnection then
+            NoclipConnection:Disconnect()
+         end
+         local Character = game.Players.LocalPlayer.Character
+         if Character then
+            for _, part in pairs(Character:GetDescendants()) do
+               if part:IsA("BasePart") then
+                  part.CanCollide = true
+               end
+            end
+         end
+      end
+   end,
+})
+
+-- 3. ฟังก์ชัน ล็อคตัว (Freeze Position)
+MainTab:CreateToggle({
+   Name = "ล็อคตัว (Freeze Character)",
+   CurrentValue = false,
+   Flag = "FreezeFlag",
+   Callback = function(Value)
+      FreezeEnabled = Value
+      local Character = game.Players.LocalPlayer.Character
+      if Character and Character:FindFirstChild("HumanoidRootPart") then
+         Character.HumanoidRootPart.Anchored = FreezeEnabled
+      end
+   end,
+})
+
+Rayfield:Notify({
+   Title = "SUN SHOP",
+   Content = "โหลดสคริปต์สำเร็จแล้ว!",
+   Duration = 5,
+   Image = 4483362458,
+})
